@@ -1,237 +1,165 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { type ComponentType, useEffect, useRef, useState } from 'react'
+import Drawer from '@mui/material/Drawer'
+import useMediaQuery from '@mui/material/useMediaQuery'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { ArrowBack, ArrowUpward, ExpandMore, Flight, FlightTakeoff, FlightLand, LuggageOutlined, PhoneOutlined, Hotel, LocationOnOutlined, CalendarMonthOutlined } from '@mui/icons-material'
+import trips from '../home/trips.json'
+import RelatedLinks from './RelatedLinks'
+import DayTabs from './DayTabs'
+import Expenses from "./Expenses"
+import TripMap from './TripMap'
+import { category, stops } from './places'
+import Missing from '../error'
 
-import { Button, Divider, Grid, Typography } from "@mui/material";
-import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import {Helmet} from "react-helmet";
+export interface RecordData {
+  title: string
+  location: string
+  date: string
+  flight: Array<{company:string, airplane:string, takeoff:string, land:string, airport:string, amount:number, luggage:string}>
+  lodging: Array<{name:string, address:string, tel:string, google_map:string, amount:string,
+    room:Array<{day:string, room_type:string, user:string}>}>
+  cost: {list?:string[]}
+  journey: Array<{date:string, title:string, log:Array<{time:string,title:string,detail:string,url?:string}>}>
+}
 
-import AirplaneInfo from "./AirplaneInfo";
-import LodgingInfo from "./LodgingInfo";
-import JourneyInfo from "./JourneyInfo";
-import Summary from "./Summary";
+const records = import.meta.glob<RecordData>('../records/*.tsx', { import: 'default' })
 
-import data201408 from '../records/201408-tokyo'
-import data201608 from '../records/201608-osaka'
-import data201704 from '../records/201704-tokyo'
-import data201709 from '../records/201709-okayama'
-import data201801 from '../records/201801-yamagata'
-import data201804 from '../records/201804-okayama'
-import data201810 from '../records/201810-tokyo'
-import data201909 from '../records/201909-nagano'
-import data201912 from '../records/201912-kyoto'
-import data202211 from '../records/202211-japan'
-import data202212 from '../records/202212-tokyo'
-import data202304 from '../records/202304-kyoto'
-import data202306 from '../records/202306-okinawa'
-import data202309 from '../records/202309-hokkaido'
-import data202402 from '../records/202402-kyushu'
-import data202501 from '../records/202501-japan'
-import data202502 from '../records/202502-japan'
-import data202505 from '../records/202505-japan'
-import data202611 from '../records/202611-japan'
+function FlightStop({text}:{text:string}) {
+  const match = text.match(/^(.+?)\s*(\d{1,2}月.*)$/)
+  if (!match) return <span>{text}</span>
+  return <span><strong>{match[1]}</strong> <span className="flightTime">{match[2]}</span></span>
+}
 
-import data202405 from '../records/202405-swiss'
-import data202602 from '../records/202602-italy'
-import { KeyboardArrowLeft } from "@mui/icons-material";
-
-const index = () => {
-  const params = useParams()
-  const [showTopButton, setShowTopButton] = useState(false);
-
-  const scrollToJourney = (journeyIndex: number) => {
-    const target = document.getElementById(`journey-day-${journeyIndex}`);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
+export default function Details({classic: Classic}:{classic?:ComponentType<{data:RecordData}>}) {
+  const { pathname } = useLocation()
+  const { id } = useParams()
+  const trip = trips.find(t => t.url === pathname)
+  const load = trip && records['../records/'+id+'.tsx']
+  const [data,setData] = useState<RecordData>()
+  const mobile = useMediaQuery('(max-width: 820px)')
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reader = useRef<HTMLElement>(null)
+  const [showTop,setShowTop] = useState(false)
   useEffect(() => {
-    const handleScroll = () => {
-      setShowTopButton(window.scrollY > 100);
-    };
+    const article = reader.current
+    if (!article) return
+    const target = mobile ? window : article
+    const update = () => setShowTop((mobile ? window.scrollY : article.scrollTop) > 160)
+    update()
+    target.addEventListener('scroll',update,{passive:true})
+    return () => target.removeEventListener('scroll',update)
+  }, [mobile,data,Classic])
+  const [mapOpen,setMapOpen] = useState(false)
+  useEffect(() => {
+    if (!mobile) setMapOpen(false)
+  }, [mobile])
+  const [active,setActive] = useState(0)
+  const panelStart = useRef<HTMLDivElement>(null)
+  const [selection,setSelection] = useState<{name:string,index:number}>()
+  const [failed,setFailed] = useState(false)
+  useEffect(() => {
+    if (load) load().then(setData).catch(() => setFailed(true))
+    document.title = (trip?.title ?? '找不到旅程') + ' | Travel Log'
+  },[load,trip])
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  let inputData = null;
-  switch(params.time){
-    case '201408-tokyo':
-      inputData = data201408;
-      break;
-    case '201608-osaka':
-      inputData = data201608;
-      break;
-    case '201704-tokyo':
-      inputData = data201704;
-      break;
-    case '201709-okayama':
-      inputData = data201709;
-      break;
-    case '201801-yamagata':
-      inputData = data201801;
-      break;
-    case '201804-okayama':
-      inputData = data201804;
-      break;
-    case '201810-tokyo':
-      inputData = data201810;
-      break;
-    case '201909-nagano':
-      inputData = data201909;
-      break;
-    case '201912-kyoto':
-      inputData = data201912;
-      break;
-    case '202211-japan':
-      inputData = data202211;
-      break;
-    case '202212-tokyo':
-      inputData = data202212;
-      break;
-    case '202304-kyoto':
-      inputData = data202304;
-      break;
-    case '202306-okinawa':
-      inputData = data202306;
-      break;
-    case '202309-hokkaido':
-      inputData = data202309;
-      break;
-    case '202402-kyushu':
-      inputData = data202402;
-      break;
-    case '202405-swiss':
-      inputData = data202405;
-      break;
-    case '202501-japan':
-      inputData = data202501;
-      break;
-    case '202502-japan':
-      inputData = data202502;
-      break;
-    case '202505-japan':
-      inputData = data202505;
-      break;
-    case '202602-italy':
-      inputData = data202602;
-      break;
-    case '202611-japan':
-      inputData = data202611;
-      break;
-  }
-
-  return (
-    <>
-      <Helmet>
-          <title>{inputData.title}</title>
-      </Helmet>
-      <Grid container padding={'10px'}>
-        <Grid item xs={12} marginBottom={'3rem'}>
-          <Button variant="contained" onClick={() => {
-          window.location.href = '/';}}>
-            <ArrowBackIosIcon></ArrowBackIosIcon>返回
-          </Button>
-        </Grid>
-        <Grid item xs={12} textAlign={'center'}>
-          <Typography variant="h4">{inputData.title}</Typography>
-          <Divider />
-          <p style={{fontSize: '1.2rem'}}>
-            {inputData.date}
-          </p>
-          <Typography variant="h4" marginTop={10} align="center">地區</Typography>
-          <Typography variant="h6" marginTop={3} align="center">{inputData.location}</Typography>
-        </Grid>
-        <Grid item xs={12}>
-          <Typography variant="h6" marginTop={10} marginBottom={3} align="center">快速索引</Typography>
-          {
-            inputData.journey && inputData.journey.length > 0 && (
-              <Grid container spacing={1} justifyContent="center" marginBottom={4}>
-                {inputData.journey.map((day, i) => (
-                  <Grid item key={`journey-jump-${i}`}>
-                    <Button 
-                      variant="outlined"
-                      size="small"
-                      onClick={() => scrollToJourney(i)}
-                    >
-                      {day.date} {day.title}
-                    </Button>
-                  </Grid>
-                ))}
-              </Grid>
-            )
-          }
-        </Grid>
-        <Grid item xs={12}>
-          <Typography variant="h4" marginTop={10} align="center">機票</Typography>
-          {
-            inputData.flight &&
-            inputData.flight.map((plane, i) => {
-              return (
-                <AirplaneInfo key={`flight${i}`} plane={plane} />
-              )
-            })
-          }
-        </Grid>
-        <Grid item xs={12}>
-          <Typography variant="h4" marginTop={10} align="center">住宿</Typography>
-          {
-            inputData.lodging &&
-            inputData.lodging.map((hotel, i) => {
-              return(
-                <LodgingInfo key={`lodging${i}`} hotel={hotel} />
-              )
-            })
-          }
-        </Grid>
-        <Grid item xs={12}>
-          <Typography variant="h4" marginTop={10} marginBottom={10} align="center">開支</Typography>
-          {
-            inputData.cost && (
-              <Summary data={inputData.cost} />
-            )
-          }
-        </Grid>
-        <Grid item xs={12}>
-          <Typography variant="h4" marginTop={10} marginBottom={10} align="center">行程</Typography>
-          {
-            inputData.journey &&
-            inputData.journey.map((day, i) => {
-              return(
-                <JourneyInfo key={`journey${i}`} day={day} id={`journey-day-${i}`} />
-              )
-            })
-          }
-        </Grid>
-      </Grid>
-      {showTopButton && (
-        <>
-          <Button
-            variant="contained"
-            onClick={() => { window.location.href = '/'; }}
-            style={{ position: 'fixed', left: '20px', bottom: '20px', zIndex: 1000 }}
-          >
-            <KeyboardArrowLeft />
-            {/* 返回 */}
-          </Button>
-          <Button
-            variant="contained"
-            onClick={scrollToTop}
-            style={{ position: 'fixed', right: '20px', bottom: '20px', zIndex: 1000 }}
-          >
-            <KeyboardArrowUpIcon />
-            回到最上
-          </Button>
-        </>
-      )}
-    </>
-  );
-};
-
-export default index;
+  if (!load) return <Missing/>
+  if (failed) return <div className="empty"><button onClick={() => location.reload()}>載入失敗，重新整理</button></div>
+  if (!data) return <div className="empty">載入中…</div>
+  if (Classic) return <Classic data={data}/>
+  const days = data.journey
+  const mapId = (trip as {mapId?:string}).mapId
+  const current = selection?.name || trip.landmark
+  const country = id.endsWith('italy') ? '義大利' : trip.country
+  const map = <TripMap
+    onClose={mobile ? () => setMapOpen(false) : undefined}
+    place={current} country={country} mapId={mapId}/>
+  return <div className="spread"><article ref={reader}>
+    <div className="tripHeader" style={{backgroundImage:'linear-gradient(90deg,#071e36ec,#071e3670),url(./'+trip.photo+'.webp)'}}>
+    <Link to="/" className="back"><ArrowBack/>旅程紀錄</Link>
+    <h1>{data.title}</h1>
+    <p><CalendarMonthOutlined/>{data.date}</p>
+    <p><LocationOnOutlined/>{data.location}</p>
+    {mobile && <button className="showMap" aria-haspopup="dialog" onClick={() => setMapOpen(true)}>
+      <LocationOnOutlined/>查看地圖
+    </button>}
+    </div>
+    <div className="itinerary">
+    {data.flight.length > 0 && <details className="bookings" open={!days.length}>
+      <summary><Flight/>機票 · {data.flight.length} 個航段<ExpandMore/></summary>
+      <div className="bookingGrid">
+        {data.flight.map((f,i) => <section className="booking" key={i}>
+          <h3>{f.airplane && <span>{f.airplane}</span>}{f.company}</h3>
+          <p><FlightTakeoff titleAccess="起飛"/><FlightStop text={f.takeoff}/></p>
+          <p><FlightLand titleAccess="抵達"/><FlightStop text={f.land}/></p>
+          {f.airport && <p><LocationOnOutlined titleAccess="出境機場"/>{f.airport}</p>}
+          {(f.luggage || f.amount > 0) && <footer>
+            {f.luggage && <p><LuggageOutlined/>托運 {f.luggage}</p>}
+            {f.amount > 0 && <b>NT$ {Number(f.amount).toLocaleString('zh-TW')}</b>}
+          </footer>}
+        </section>)}
+      </div>
+    </details>}
+    {data.lodging.length > 0 && <details className="bookings">
+      <summary><Hotel/>住宿 · {data.lodging.length} 間<ExpandMore/></summary>
+      <div className="bookingGrid">
+        {data.lodging.map((hotel,i) => <section className="booking" key={i}>
+          <h3>{hotel.name}</h3>
+          {hotel.address && <p><LocationOnOutlined/>{hotel.address}</p>}
+          {hotel.tel && <p><PhoneOutlined/>{hotel.tel}</p>}
+          {hotel.room.map((r,j) => <div className="room" key={j}>
+            <span>房間 {j+1}</span>
+            <div>{[r.room_type, r.user && r.user+'\u00a0人', /^\d+$/.test(r.day) ? r.day+'\u00a0晚' : r.day].filter(Boolean).join(' · ')}</div>
+          </div>)}
+          {(hotel.google_map || hotel.amount) && <footer>
+            {hotel.google_map && <a href={hotel.google_map}>住宿連結</a>}
+            {hotel.amount && <b>{hotel.amount}</b>}
+          </footer>}
+        </section>)}
+      </div>
+    </details>}
+    {!!data.cost.list?.length && <Expenses items={data.cost.list}/>}
+    {!!days.length && <>
+      <div ref={panelStart}/>
+      <DayTabs days={days} active={active} onChange={i => {
+        panelStart.current?.scrollIntoView({block:'start'})
+        setActive(i)
+        setSelection(undefined)
+      }}/>
+    </>}
+    {days.map((day,i) => <section className="day" key={i} id={'day'+i} hidden={i!==active}
+      role="tabpanel" aria-labelledby={'tab'+i} tabIndex={0}>
+      {i===active && <>
+      <h2>{day.title}</h2>
+      {day.log?.map((item,j) => {
+        const {Icon,label,color} = category(item.title)
+        const names = stops(item.title)
+        return <div className={'event'+(names.includes(current) ? ' selected' : '')} key={j}>
+        <span className="pin" title={label} style={{backgroundColor:color}}><Icon/></span>
+        {item.time && <time>{item.time}</time>}
+        <strong>{item.title}</strong>
+        {!mapId && names.map((name,k) => <button key={k} className="locate" aria-label={'查看地圖 '+name}
+          aria-pressed={current===name && (!selection || selection.index===j)} aria-haspopup={mobile ? "dialog" : undefined} onClick={() => {
+            setSelection({name,index:j})
+            if (mobile) setMapOpen(true)
+          }}><LocationOnOutlined/>{names.length > 1 ? name : '地圖'}</button>)}
+        {item.detail && <p>{item.detail}</p>}
+        {item.url && <RelatedLinks value={item.url}/>}
+      </div>})}
+      </>}
+    </section>)}
+    </div>
+  </article>
+  {showTop && !mapOpen && <button className="scrollTop" title="回到最上方" aria-label="回到最上方"
+    onClick={() => {
+      const target = mobile ? window : reader.current
+      target?.scrollTo({top:0,behavior:reduceMotion ? 'auto' : 'smooth'})
+    }}>
+    <ArrowUpward/>
+  </button>}
+  {mobile ? <Drawer anchor="right" open={mapOpen} onClose={() => setMapOpen(false)}
+    transitionDuration={reduceMotion ? 0 : undefined}
+    PaperProps={{role:'dialog','aria-modal':true,'aria-label':'旅程地圖',className:'mapDrawer'}}>
+    {map}
+  </Drawer> : map}
+  </div>
+}

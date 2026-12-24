@@ -1,5 +1,5 @@
-import { Accessibility, AttachMoney, Bed, CalendarToday, Home, Map, Numbers, Phone } from "@mui/icons-material";
-import { Divider, Grid, List, ListItem, ListItemIcon, ListItemText, Paper, Stack, Typography, styled } from "@mui/material";
+import { Accessibility, AttachMoney, Bed, CalendarToday, Home, Map, Phone } from "@mui/icons-material";
+import { Divider, Grid, List, ListItem, ListItemIcon, ListItemText, Paper, Typography, styled } from "@mui/material";
 import { Link } from "@mui/material";
 
 const LodgingInfo = ({ hotel }) => {
@@ -11,7 +11,7 @@ const LodgingInfo = ({ hotel }) => {
         borderRadius: '10px',
         color: theme.palette.text.secondary,
     }));
-    
+
     return (
         <>
             <Typography variant="h6" marginTop={7}>{hotel.name}</Typography>
@@ -56,12 +56,6 @@ const LodgingInfo = ({ hotel }) => {
                         <Item>
                             <List>
                                 <ListItemText>房間 {i+1}</ListItemText>
-                                <ListItem>
-                                    <ListItemIcon>
-                                        <Numbers />
-                                    </ListItemIcon>
-                                    <ListItemText primary={'預訂號碼'} secondary={room.order_no}></ListItemText>
-                                </ListItem>
                                 <ListItem>
                                     <ListItemIcon>
                                         <CalendarToday />

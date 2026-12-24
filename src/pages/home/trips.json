@@ -1,0 +1,23 @@
+[
+  {"country":"日本","date":"2014.08","title":"日本東京自由行","places":"東京","url":"/japan/201408-tokyo","photo":"skytree","landmark":"隅田川花火大會"},
+  {"country":"日本","date":"2016.08","title":"日本關西自由行","places":"大阪、京都、奈良","url":"/japan/201608-osaka","photo":"nara","landmark":"奈良公園"},
+  {"country":"日本","date":"2017.04","title":"日本關東自由行","places":"東京、鎌倉、日光、橫濱","url":"/japan/201704-tokyo","photo":"kamakura","landmark":"鎌倉大佛"},
+  {"country":"日本","date":"2017.09","title":"日本中國自由行","places":"中國地方、山陰山陽地區、出雲、松江、倉敷、岡山、姬路","url":"/japan/201709-okayama","photo":"himeji","landmark":"姬路城"},
+  {"country":"日本","date":"2018.01","title":"日本東北自由行","places":"山形、立石寺、銀山溫泉、藏王、會津若松、大內宿","url":"/japan/201801-yamagata","photo":"ginzan","landmark":"銀山溫泉"},
+  {"country":"日本","date":"2018.04","title":"日本關西自由行","places":"北九州、博多、廣島、京都、和歌山","url":"/japan/201804-okayama","photo":"miyajima","landmark":"嚴島神社"},
+  {"country":"日本","date":"2018.10","title":"日本關東自由行","places":"東京、橫濱、富士山河口湖、輕井澤","url":"/japan/201810-tokyo","photo":"kawaguchi","landmark":"河口湖"},
+  {"country":"日本","date":"2019.09","title":"日本關東自由行","places":"東京、長野、松本、新潟、越後、甲信越地方","url":"/japan/201909-nagano","photo":"kamikochi","landmark":"上高地河童橋"},
+  {"country":"日本","date":"2019.12","title":"日本關西自由行","places":"大阪、京都、滋賀","url":"/japan/201912-kyoto","photo":"biwa","landmark":"白鬚神社"},
+  {"country":"日本","date":"2022.11","title":"日本關東自由行","places":"長野、松本、東京、關東地方","url":"/japan/202211-japan","photo":"matsumoto","landmark":"松本城"},
+  {"country":"日本","date":"2022.12","title":"日本東京自由行","places":"東京","url":"/japan/202212-tokyo","photo":"kawagoe","landmark":"川越時之鐘"},
+  {"country":"日本","date":"2023.04","title":"日本關西自由行","places":"京都、大阪、和歌山、那智熊野三山","url":"/japan/202304-kyoto","photo":"nachi","landmark":"那智瀑布"},
+  {"country":"日本","date":"2023.06","title":"日本沖繩自由行","places":"那霸、名護","url":"/japan/202306-okinawa","photo":"kouri","landmark":"古宇利大橋"},
+  {"country":"日本","date":"2023.09","title":"日本北海道自由行","places":"花卷、札幌、函館","url":"/japan/202309-hokkaido","photo":"hakodate","landmark":"函館山展望台"},
+  {"country":"日本","date":"2024.02","title":"日本九州自由行","places":"福岡、大分、鹿兒島、宮崎、熊本","url":"/japan/202402-kyushu","photo":"takachiho","landmark":"高千穗峽"},
+  {"country":"日本","date":"2025.01","title":"日本關西自由行","places":"京阪跨年","url":"/japan/202501-japan","photo":"osaka","landmark":"大阪城"},
+  {"country":"日本","date":"2025.02","title":"日本東北自由行","places":"名古屋、秋田、岩手、青森","url":"/japan/202502-japan","photo":"akita","landmark":"秋田內陸線"},
+  {"country":"日本","date":"2025.05","title":"日本中部自由行","places":"立山黑部、金澤、白川鄉","url":"/japan/202505-japan","photo":"alps","landmark":"立山雪之大谷"},
+  {"country":"日本","date":"2026.11","title":"日本東京自由行","places":"東京、箱根、輕井澤","url":"/japan/202611-japan","photo":"hakone","landmark":"箱根神社"},
+  {"country":"歐洲","date":"2024.05","title":"瑞法自由行","places":"瑞士、法國霞慕尼","url":"/europe/202405-swiss","photo":"swiss","landmark":"馬特洪峰"},
+  {"country":"歐洲","date":"2026.02","title":"義大利自由行","places":"米蘭、威尼斯、佛羅倫斯、羅馬","url":"/europe/202602-italy","photo":"italy","landmark":"威尼斯大運河"}
+]

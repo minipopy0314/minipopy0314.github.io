@@ -2,7 +2,7 @@ import { Divider, Grid, Typography } from "@mui/material";
 
 const DayLog = ({ item }) => {
     return (
-        <li className="event" data-date={item.time}>
+        <li className="classicEvent" data-date={item.time}>
             <Typography variant="h3">{item.title}</Typography>
             <p>{item.detail}</p>
             {
