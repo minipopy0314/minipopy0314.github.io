@@ -1,6 +1,6 @@
 # Travel Log 旅行日誌
 
-本機開發使用 `yarn install --frozen-lockfile` 和 `npm run dev`。
+請使用 Node.js 20 以上版本與 Yarn 1。本機開發使用 `yarn install --frozen-lockfile` 和 `npm run dev`。
 執行 `npm run lint`、`npm run build` 後，可用 `npm run preview` 預覽正式版本。
 
 ## GitHub Pages
